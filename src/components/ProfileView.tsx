@@ -32,6 +32,7 @@ export const ProfileView: React.FC = () => {
   const [activeProfileTab, setActiveProfileTab] = useState<'all' | 'friends'>('all');
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const coverInputRef = useRef<HTMLInputElement | null>(null);
 
   // Target user calculation
   const targetUser: User = selectedUserId 
@@ -49,6 +50,7 @@ export const ProfileView: React.FC = () => {
   const [education, setEducation] = useState(targetUser.education || '');
   const [relationship, setRelationship] = useState(targetUser.relationship || '');
   const [avatar, setAvatar] = useState(targetUser.avatar || '');
+  const [coverPhoto, setCoverPhoto] = useState(targetUser.coverPhoto || '');
 
   const userPosts = posts.filter(p => p.authorId === targetUser.id);
   const isFriend = currentUser?.friends?.includes(targetUser.id);
@@ -74,6 +76,30 @@ export const ProfileView: React.FC = () => {
     }
   };
 
+  const handleCoverFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        if (event.target?.result) {
+          const imgUrl = event.target.result as string;
+          setCoverPhoto(imgUrl);
+          if (isMe) {
+            updateProfile({ coverPhoto: imgUrl });
+          }
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleRemoveCoverPhoto = () => {
+    setCoverPhoto('');
+    if (isMe) {
+      updateProfile({ coverPhoto: '' });
+    }
+  };
+
   const handleOpenEdit = () => {
     setName(targetUser.name || '');
     setBio(targetUser.bio || '');
@@ -83,6 +109,7 @@ export const ProfileView: React.FC = () => {
     setEducation(targetUser.education || '');
     setRelationship(targetUser.relationship || '');
     setAvatar(targetUser.avatar || '');
+    setCoverPhoto(targetUser.coverPhoto || '');
     setIsEditModalOpen(true);
   };
 
@@ -96,7 +123,8 @@ export const ProfileView: React.FC = () => {
       worksAt,
       education,
       relationship,
-      avatar: avatar || undefined
+      avatar: avatar || undefined,
+      coverPhoto: coverPhoto
     });
     setIsEditModalOpen(false);
   };
@@ -123,7 +151,48 @@ export const ProfileView: React.FC = () => {
 
       {/* Profile Header Card */}
       <div className="bg-white dark:bg-[#242526] border-y sm:border sm:rounded-xl border-gray-200 dark:border-gray-700 overflow-hidden shadow-xs">
-        <div className="p-4 sm:p-5 flex flex-col items-center text-center">
+        {/* Optional Cover Photo Area - No default background image */}
+        {targetUser.coverPhoto ? (
+          <div className="relative w-full h-40 sm:h-52 bg-gray-200 dark:bg-gray-800">
+            <img
+              src={targetUser.coverPhoto}
+              alt="Cover"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
+            {isMe && (
+              <div className="absolute top-3 right-3 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => coverInputRef.current?.click()}
+                  className="px-3 py-1.5 bg-black/60 hover:bg-black/80 text-white rounded-lg text-xs font-semibold backdrop-blur-xs flex items-center gap-1.5 shadow-md transition-colors"
+                >
+                  <Camera size={14} /> কভার পরিবর্তন
+                </button>
+              </div>
+            )}
+          </div>
+        ) : isMe ? (
+          <div className="w-full pt-3 px-4 flex justify-end">
+            <button
+              type="button"
+              onClick={() => coverInputRef.current?.click()}
+              className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors border border-gray-200 dark:border-gray-600"
+            >
+              <Camera size={14} /> + কভার ফটো যোগ করুন
+            </button>
+          </div>
+        ) : null}
+
+        <input
+          type="file"
+          ref={coverInputRef}
+          onChange={handleCoverFileSelect}
+          accept="image/*"
+          className="hidden"
+        />
+
+        <div className={`p-4 sm:p-5 flex flex-col items-center text-center ${targetUser.coverPhoto ? '-mt-16 sm:-mt-20' : ''}`}>
           {/* Profile Avatar */}
           <div className="relative group">
             <img
@@ -467,6 +536,35 @@ export const ProfileView: React.FC = () => {
                       type="file"
                       accept="image/*"
                       onChange={handleAvatarFileSelect}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label className="font-semibold text-gray-700 dark:text-gray-300 block mb-1">কভার ফটো (ঐচ্ছিক)</label>
+                <div className="space-y-2">
+                  {coverPhoto && (
+                    <div className="relative w-full h-24 rounded-lg overflow-hidden border border-gray-300 dark:border-gray-600 bg-gray-100">
+                      <img src={coverPhoto} alt="Cover Preview" className="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={handleRemoveCoverPhoto}
+                        className="absolute top-1.5 right-1.5 p-1 bg-red-600 text-white rounded-full hover:bg-red-700 shadow-md"
+                        title="কভার ফটো মুছুন"
+                      >
+                        <X size={14} />
+                      </button>
+                    </div>
+                  )}
+                  <label className="inline-flex px-3 py-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl font-bold cursor-pointer items-center gap-1.5 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors border border-gray-300 dark:border-gray-600">
+                    <Camera size={16} />
+                    <span>{coverPhoto ? 'কভার ফটো পরিবর্তন করুন' : 'কভার ফটো আপলোড করুন'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleCoverFileSelect}
                       className="hidden"
                     />
                   </label>

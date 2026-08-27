@@ -16,7 +16,7 @@ export const StoriesBar: React.FC = () => {
   const userAvatar = currentUser ? getUserAvatar(currentUser.avatar, currentUser.gender) : '';
 
   return (
-    <div className="bg-white dark:bg-[#242526] p-2.5 sm:p-3 border-y sm:border sm:rounded-xl border-gray-200 dark:border-gray-700/60 shadow-xs mb-2.5">
+    <div className="bg-white dark:bg-[#242526] p-2.5 sm:p-3">
       <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none items-stretch">
         {/* Add to Story Card */}
         <div 

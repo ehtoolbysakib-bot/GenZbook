@@ -127,12 +127,29 @@ export const MessengerLite: React.FC = () => {
   const filteredConvs = conversations.filter(c => {
     const otherId = c.participantIds.find(id => id !== currentUser?.id);
     const otherUser = users.find(u => u.id === otherId);
-    return otherUser?.name.toLowerCase().includes(searchQuery.toLowerCase());
+    if (!otherUser) return false;
+    if (!searchQuery.trim()) return true;
+    return otherUser.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (otherUser.username && otherUser.username.toLowerCase().includes(searchQuery.toLowerCase()));
   });
 
+  // When searching, also find friends and users to chat with
+  const searchedOtherUsers = searchQuery.trim()
+    ? users.filter(u => {
+        if (!currentUser || u.id === currentUser.id) return false;
+        const matchesName = u.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          (u.username && u.username.toLowerCase().includes(searchQuery.toLowerCase()));
+        if (!matchesName) return false;
+        const hasExistingConv = conversations.some(c => 
+          c.participantIds.includes(currentUser.id) && c.participantIds.includes(u.id)
+        );
+        return !hasExistingConv;
+      })
+    : [];
+
   return (
-    <div className="w-full max-w-2xl mx-auto py-2 px-0 sm:px-2">
-      <div className="bg-white dark:bg-[#242526] border-y sm:border sm:rounded-lg border-gray-200 dark:border-gray-700 h-[82vh] flex flex-col overflow-hidden shadow-xs relative">
+    <div className="w-full flex-1 min-h-0 h-full flex flex-col overflow-hidden relative">
+      <div className="flex-1 min-h-0 h-full flex flex-col overflow-hidden relative">
         
         {/* Calling Modal Simulation */}
         {callModal && (
@@ -165,9 +182,9 @@ export const MessengerLite: React.FC = () => {
 
         {/* If viewing a specific active chat */}
         {activeChatId && targetUser ? (
-          <div className="flex-1 flex flex-col h-full">
-            {/* Chat Top Header */}
-            <div className="px-3 py-2.5 bg-white dark:bg-[#242526] border-b border-gray-200 dark:border-gray-700 flex items-center justify-between shadow-2xs">
+          <div className="flex-1 flex flex-col h-full min-h-0">
+            {/* Chat Top Header - NON-SCROLLING */}
+            <div className="shrink-0 px-3 py-2.5 bg-white dark:bg-[#242526] border-b border-gray-200 dark:border-gray-700 flex items-center justify-between shadow-2xs z-10">
               <div className="flex items-center gap-2.5">
                 <button
                   onClick={() => setActiveChatId(null)}
@@ -228,8 +245,8 @@ export const MessengerLite: React.FC = () => {
               </div>
             </div>
 
-            {/* Messages Thread Container */}
-            <div className="flex-1 p-3 overflow-y-auto space-y-2.5 bg-gray-50/70 dark:bg-[#18191a]">
+            {/* Messages Thread Container - ONLY THIS SCROLLS */}
+            <div className="flex-1 min-h-0 p-3 overflow-y-auto space-y-2.5 bg-gray-50/70 dark:bg-[#18191a]">
               {activeConversation?.messages && activeConversation.messages.length > 0 ? (
                 activeConversation.messages.map((msg: any) => {
                   const isMe = currentUser && msg.senderId === currentUser.id;
@@ -346,7 +363,7 @@ export const MessengerLite: React.FC = () => {
 
             {/* Recording audio bar mode */}
             {isRecording ? (
-              <div className="p-3 bg-red-50 dark:bg-red-950/40 border-t border-red-200 dark:border-red-900 flex items-center justify-between animate-pulse">
+              <div className="shrink-0 p-3 bg-red-50 dark:bg-red-950/40 border-t border-red-200 dark:border-red-900 flex items-center justify-between animate-pulse">
                 <div className="flex items-center gap-2 text-red-600 dark:text-red-400 text-xs font-bold">
                   <div className="w-2.5 h-2.5 rounded-full bg-red-600 animate-ping" />
                   <span>ভয়েস নোট রেকর্ড হচ্ছে... (0:0{recordingSeconds})</span>
@@ -367,8 +384,8 @@ export const MessengerLite: React.FC = () => {
                 </div>
               </div>
             ) : (
-              /* Message Input Bar */
-              <form onSubmit={handleSend} className="p-2.5 bg-white dark:bg-[#242526] border-t border-gray-200 dark:border-gray-700 flex items-center gap-1.5">
+              /* Message Input Bar - FIXED / NON-SCROLLING */
+              <form onSubmit={handleSend} className="shrink-0 p-2.5 bg-white dark:bg-[#242526] border-t border-gray-200 dark:border-gray-700 flex items-center gap-1.5">
                 <input
                   type="file"
                   ref={fileInputRef}
@@ -424,9 +441,9 @@ export const MessengerLite: React.FC = () => {
           </div>
         ) : (
           /* Conversation List */
-          <div className="flex-1 flex flex-col h-full">
-            {/* Header & Search */}
-            <div className="p-3 border-b border-gray-200 dark:border-gray-700 space-y-2">
+          <div className="flex-1 flex flex-col h-full min-h-0">
+            {/* Header & Search - FIXED / NON-SCROLLING */}
+            <div className="shrink-0 p-3 bg-white dark:bg-[#242526] border-b border-gray-200 dark:border-gray-700 space-y-2 z-10">
               <div className="flex items-center justify-between">
                 <h2 className="text-base font-bold text-gray-900 dark:text-white">
                   {t('messages')} (Messenger Lite)
@@ -443,72 +460,134 @@ export const MessengerLite: React.FC = () => {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={t('searchMessenger')}
-                  className="w-full pl-8 pr-3 py-1.5 text-xs rounded-full bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white outline-hidden focus:ring-1 focus:ring-blue-500"
+                  placeholder="মেসেঞ্জারে খুঁজুন বা বন্ধুদের সার্চ করুন..."
+                  className="w-full pl-8 pr-8 py-1.5 text-xs rounded-full bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white outline-hidden focus:ring-1 focus:ring-blue-500"
                 />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
               </div>
             </div>
 
-            {/* Chat List */}
-            <div className="flex-1 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-800">
-              {filteredConvs.length > 0 ? (
-                filteredConvs.map((c) => {
-                  const otherId = currentUser ? c.participantIds.find(id => id !== currentUser.id) : null;
-                  const otherUser = users.find(u => u.id === otherId);
-                  if (!otherUser) return null;
-
-                  const isOnline = otherId ? onlineUserIds.includes(otherId) : false;
-                  const isTyping = otherId ? Boolean(typingUsers[otherId]) : false;
-
-                  return (
-                    <div
-                      key={c.id}
-                      onClick={() => setActiveChatId(c.id)}
-                      className="p-3 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-gray-800/60 cursor-pointer transition-colors"
-                    >
-                      <div className="relative shrink-0">
-                        <img
-                          src={getUserAvatar(otherUser.avatar, otherUser.gender)}
-                          alt={otherUser.name}
-                          referrerPolicy="no-referrer"
-                          className="w-12 h-12 rounded-full object-cover border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800"
-                        />
-                        <span className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white dark:border-[#242526] ${isOnline ? 'bg-emerald-500' : 'bg-gray-400'}`} />
-                      </div>
-
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between mb-0.5">
-                          <p className="font-bold text-xs sm:text-sm text-gray-900 dark:text-white truncate flex items-center gap-1">
-                            {otherUser.name}
-                            {otherUser.isVerified && <span className="text-blue-500 text-xs">✓</span>}
-                          </p>
-                          <span className="text-[10px] text-gray-400">
-                            {new Date(c.lastMessageTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          {isTyping ? (
-                            <p className="text-xs text-blue-500 font-semibold truncate pr-2 animate-pulse">
-                              টাইপ করছেন...
-                            </p>
-                          ) : (
-                            <p className={`text-xs truncate pr-2 ${Boolean(c.unreadCount && c.unreadCount > 0) ? 'font-bold text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>
-                              {c.lastMessage || 'মেসেজ পাঠান'}
-                            </p>
-                          )}
-                          {Boolean(c.unreadCount && c.unreadCount > 0) && (
-                            <span className="w-4 h-4 bg-[#1877F2] text-white text-[10px] font-bold rounded-full flex items-center justify-center shrink-0">
-                              {c.unreadCount}
-                            </span>
-                          )}
-                        </div>
-                      </div>
+            {/* Chat List - ONLY THIS AREA SCROLLS */}
+            <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-800 bg-white dark:bg-[#242526]">
+              {/* Existing Conversations */}
+              {filteredConvs.length > 0 && (
+                <div>
+                  {searchQuery && (
+                    <div className="px-3 py-1.5 bg-gray-50 dark:bg-gray-800/50 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                      কথোপকথন ({filteredConvs.length})
                     </div>
-                  );
-                })
-              ) : (
-                <div className="p-8 text-center text-xs text-gray-400">
-                  কোনো মেসেজ নেই। বন্ধুদের প্রোফাইল থেকে মেসেজ বাটনে ক্লিক করে আড্ডা শুরু করুন!
+                  )}
+                  {filteredConvs.map((c) => {
+                    const otherId = currentUser ? c.participantIds.find(id => id !== currentUser.id) : null;
+                    const otherUser = users.find(u => u.id === otherId);
+                    if (!otherUser) return null;
+
+                    const isOnline = otherId ? onlineUserIds.includes(otherId) : false;
+                    const isTyping = otherId ? Boolean(typingUsers[otherId]) : false;
+
+                    return (
+                      <div
+                        key={c.id}
+                        onClick={() => setActiveChatId(c.id)}
+                        className="p-3 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-gray-800/60 cursor-pointer transition-colors"
+                      >
+                        <div className="relative shrink-0">
+                          <img
+                            src={getUserAvatar(otherUser.avatar, otherUser.gender)}
+                            alt={otherUser.name}
+                            referrerPolicy="no-referrer"
+                            className="w-12 h-12 rounded-full object-cover border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800"
+                          />
+                          <span className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white dark:border-[#242526] ${isOnline ? 'bg-emerald-500' : 'bg-gray-400'}`} />
+                        </div>
+
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between mb-0.5">
+                            <p className="font-bold text-xs sm:text-sm text-gray-900 dark:text-white truncate flex items-center gap-1">
+                              {otherUser.name}
+                              {otherUser.isVerified && <span className="text-blue-500 text-xs">✓</span>}
+                            </p>
+                            <span className="text-[10px] text-gray-400">
+                              {new Date(c.lastMessageTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            {isTyping ? (
+                              <p className="text-xs text-blue-500 font-semibold truncate pr-2 animate-pulse">
+                                টাইপ করছেন...
+                              </p>
+                            ) : (
+                              <p className={`text-xs truncate pr-2 ${Boolean(c.unreadCount && c.unreadCount > 0) ? 'font-bold text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>
+                                {c.lastMessage || 'মেসেজ পাঠান'}
+                              </p>
+                            )}
+                            {Boolean(c.unreadCount && c.unreadCount > 0) && (
+                              <span className="w-4 h-4 bg-[#1877F2] text-white text-[10px] font-bold rounded-full flex items-center justify-center shrink-0">
+                                {c.unreadCount}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Other searched friends/users to start a new chat */}
+              {searchQuery.trim() && searchedOtherUsers.length > 0 && (
+                <div>
+                  <div className="px-3 py-1.5 bg-gray-50 dark:bg-gray-800/50 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                    অন্যান্য বন্ধু ও ব্যবহারকারী ({searchedOtherUsers.length})
+                  </div>
+                  {searchedOtherUsers.map((user) => {
+                    const isOnline = onlineUserIds.includes(user.id);
+                    return (
+                      <div
+                        key={user.id}
+                        onClick={() => setActiveChatId(`new_${user.id}`)}
+                        className="p-3 flex items-center gap-3 hover:bg-blue-50/50 dark:hover:bg-gray-800/60 cursor-pointer transition-colors"
+                      >
+                        <div className="relative shrink-0">
+                          <img
+                            src={getUserAvatar(user.avatar, user.gender)}
+                            alt={user.name}
+                            referrerPolicy="no-referrer"
+                            className="w-12 h-12 rounded-full object-cover border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800"
+                          />
+                          <span className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white dark:border-[#242526] ${isOnline ? 'bg-emerald-500' : 'bg-gray-400'}`} />
+                        </div>
+
+                        <div className="flex-1 min-w-0">
+                          <p className="font-bold text-xs sm:text-sm text-gray-900 dark:text-white truncate flex items-center gap-1">
+                            {user.name}
+                            {user.isVerified && <span className="text-blue-500 text-xs">✓</span>}
+                          </p>
+                          <p className="text-xs text-blue-500 dark:text-blue-400 font-medium truncate">
+                            নতুন মেসেজ শুরু করতে ট্যাপ করুন
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Empty state when no conversations and not searching */}
+              {filteredConvs.length === 0 && searchedOtherUsers.length === 0 && (
+                <div className="p-8 text-center text-xs text-gray-400 flex flex-col items-center justify-center h-48">
+                  {searchQuery ? (
+                    <p>"{searchQuery}" দিয়ে কোনো আইডি বা মেসেজ পাওয়া যায়নি।</p>
+                  ) : (
+                    <p>কোনো পূর্ববর্তী কনভারশেসন নেই। সার্চ বক্সে বন্ধুদের নাম লিখে চ্যাট শুরু করুন!</p>
+                  )}
                 </div>
               )}
             </div>

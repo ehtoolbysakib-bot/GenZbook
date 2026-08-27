@@ -14,7 +14,7 @@ export const CreatePostBox: React.FC = () => {
   };
 
   return (
-    <div className="bg-white dark:bg-[#242526] p-3 border-y sm:border sm:rounded-xl border-gray-200 dark:border-gray-700/60 shadow-xs mb-2.5">
+    <div className="bg-white dark:bg-[#242526] p-3">
       {/* Top row with avatar and input trigger */}
       <div className="flex items-center gap-2.5 pb-2.5 border-b border-gray-100 dark:border-gray-800">
         <img

@@ -8,6 +8,7 @@ export interface User {
   gender?: 'male' | 'female' | 'other';
   dob?: string;
   avatar: string;
+  coverPhoto?: string;
   bio: string;
   livesIn: string;
   from: string;

@@ -32,7 +32,7 @@ export const FeedTab: React.FC = () => {
   );
 
   return (
-    <div className="w-full max-w-2xl mx-auto py-2 px-0 sm:px-2 space-y-2">
+    <div className="w-full bg-white dark:bg-[#242526] sm:border-x border-gray-200 dark:border-gray-700/80 divide-y divide-gray-200 dark:divide-gray-700/80">
       {/* Stories Bar */}
       <StoriesBar />
 
@@ -41,7 +41,7 @@ export const FeedTab: React.FC = () => {
 
       {/* Suggested People Mini Carousel (if any) */}
       {suggestedPeople.length > 0 && (
-        <div className="bg-white dark:bg-[#242526] p-3 border-y sm:border sm:rounded-xl border-gray-200 dark:border-gray-700/60 shadow-xs mb-2.5">
+        <div className="bg-white dark:bg-[#242526] p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="font-bold text-xs text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
               <Sparkles size={14} className="text-[#1877F2]" /> আপনার পরিচিত হতে পারেন
@@ -92,13 +92,13 @@ export const FeedTab: React.FC = () => {
       )}
 
       {/* Posts Timeline */}
-      <div className="space-y-2.5">
+      <div className="divide-y divide-gray-200 dark:divide-gray-700/80">
         {sortedPosts.length > 0 ? (
           sortedPosts.map((post) => (
             <PostCard key={post.id} post={post} />
           ))
         ) : (
-          <div className="bg-white dark:bg-[#242526] p-8 text-center sm:rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs">
+          <div className="bg-white dark:bg-[#242526] p-8 text-center">
             <AlertCircle size={32} className="mx-auto text-gray-400 mb-2" />
             <p className="text-sm font-semibold text-gray-600 dark:text-gray-300">
               এখনও কোনো পোস্ট নেই।

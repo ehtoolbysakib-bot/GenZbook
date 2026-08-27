@@ -8,6 +8,7 @@ export interface IUser extends Document {
   dob: string;
   password?: string;
   avatar: string;
+  coverPhoto?: string;
   bio: string;
   livesIn: string;
   from: string;
@@ -34,6 +35,10 @@ const UserSchema = new Schema<IUser>({
   avatar: { 
     type: String, 
     default: '' 
+  },
+  coverPhoto: {
+    type: String,
+    default: ''
   },
   bio: { type: String, default: '' },
   livesIn: { type: String, default: 'Dhaka, Bangladesh' },

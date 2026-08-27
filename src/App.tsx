@@ -89,17 +89,19 @@ const MainLayout: React.FC = () => {
   }
 
   // 3. Logged in full application
+  const isMessagesTab = activeTab === 'messages';
+
   return (
-    <div className="min-h-screen bg-[#F0F2F5] dark:bg-[#18191A] text-[#050505] dark:text-[#E4E6EB] transition-colors flex flex-col antialiased selection:bg-blue-200">
+    <div className={`${isMessagesTab ? 'h-screen max-h-screen overflow-hidden' : 'min-h-screen'} bg-[#F0F2F5] dark:bg-[#18191A] text-[#050505] dark:text-[#E4E6EB] transition-colors flex flex-col antialiased selection:bg-blue-200`}>
       {/* Fixed Top Header & Navigation */}
-      <div className="sticky top-0 z-40 bg-white dark:bg-[#242526] shadow-xs">
+      <div className="shrink-0 sticky top-0 z-40 bg-white dark:bg-[#242526] shadow-xs">
         <Header />
         <NavigationTabs />
       </div>
 
       {/* Global Broadcast Announcement Banner (if activated by Admin) */}
       {siteSettings.announcementActive && siteSettings.globalAnnouncement && (
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-3 py-1.5 text-xs font-semibold text-center flex items-center justify-center gap-2 shadow-inner">
+        <div className="shrink-0 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-3 py-1.5 text-xs font-semibold text-center flex items-center justify-center gap-2 shadow-inner">
           <Megaphone size={14} className="shrink-0 animate-bounce" />
           <span>{siteSettings.globalAnnouncement}</span>
         </div>
@@ -107,7 +109,7 @@ const MainLayout: React.FC = () => {
 
       {/* Maintenance Mode Notice */}
       {siteSettings.maintenanceMode && (
-        <div className="bg-amber-500 text-gray-900 px-3 py-1 text-xs font-bold text-center flex items-center justify-center gap-1.5">
+        <div className="shrink-0 bg-amber-500 text-gray-900 px-3 py-1 text-xs font-bold text-center flex items-center justify-center gap-1.5">
           <AlertTriangle size={14} className="shrink-0" />
           <span>System Maintenance Mode is currently active (Admin testing).</span>
         </div>
@@ -115,13 +117,13 @@ const MainLayout: React.FC = () => {
 
       {/* Data Saver Active Banner */}
       {dataSaver && (
-        <div className="bg-emerald-600 text-white px-3 py-0.5 text-[11px] font-medium text-center">
+        <div className="shrink-0 bg-emerald-600 text-white px-3 py-0.5 text-[11px] font-medium text-center">
           Data Saver is ON • Optimized image compression & reduced animation
         </div>
       )}
 
       {/* Main Content Area */}
-      <main className="flex-1 w-full max-w-4xl mx-auto pb-12 sm:pb-8">
+      <main className={`flex-1 w-full ${isMessagesTab ? 'p-0 pb-0 h-full flex flex-col min-h-0 overflow-hidden max-w-2xl mx-auto bg-white dark:bg-[#242526] border-x border-gray-200 dark:border-gray-700' : 'max-w-2xl mx-auto pb-12 sm:pb-8'}`}>
         {activeTab === 'feed' && <FeedTab />}
         {activeTab === 'friends' && <FriendsTab />}
         {activeTab === 'messages' && <MessengerLite />}

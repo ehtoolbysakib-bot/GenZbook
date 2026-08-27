@@ -111,7 +111,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
   const currentReactionObj = REACTIONS.find(r => r.type === myReaction);
 
   return (
-    <article className="bg-white dark:bg-[#242526] border-y sm:border sm:rounded-lg border-gray-200 dark:border-gray-700/60 shadow-xs mb-2.5 overflow-visible">
+    <article className="bg-white dark:bg-[#242526] overflow-visible">
       {/* Pinned Post Indicator */}
       {post.isPinned && (
         <div className="px-3 pt-2 pb-1 text-xs font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-1.5 border-b border-gray-100 dark:border-gray-800">
