@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" width="1000" height="300" fill="none">
+  <defs>
+    <linearGradient id="circleBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0072FF" />
+      <stop offset="100%" stop-color="#0052FF" />
+    </linearGradient>
+    <linearGradient id="zGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7B00FF" />
+      <stop offset="40%" stop-color="#D900FF" />
+      <stop offset="100%" stop-color="#FF007F" />
+    </linearGradient>
+  </defs>
+
+  <!-- Left Icon Circle -->
+  <circle cx="150" cy="150" r="120" fill="url(#circleBlue)" />
+  
+  <!-- Stylized G Inside Circle -->
+  <path d="M 168 85 
+           C 112 85 90 115 90 150 
+           C 90 185 116 215 160 215 
+           C 192 215 210 195 210 165 
+           L 150 165 
+           L 150 138 
+           L 236 138 
+           C 236 195 200 240 150 240 
+           C 85 240 60 190 60 150 
+           C 60 105 95 60 165 60 
+           C 192 60 214 70 228 84 
+           L 202 106 
+           C 192 94 182 85 168 85 Z" 
+        fill="#FFFFFF" />
+
+  <!-- Text "Gen" in Cobalt Blue -->
+  <text x="310" y="202" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="142" fill="#005BFF" letter-spacing="-3">Gen</text>
+
+  <!-- Text "Z" in Magenta / Purple gradient -->
+  <text x="560" y="202" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="148" fill="url(#zGrad)" letter-spacing="-2">Z</text>
+
+  <!-- Text "book" in Cobalt Blue -->
+  <text x="648" y="202" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="142" fill="#005BFF" letter-spacing="-3">book</text>
+</svg>

@@ -1,0 +1,7 @@
+{
+  "name": "GenZbook",
+  "description": "GenZbook - Ultra-fast, lightweight social media platform with MongoDB persistence, real-time messaging, stories, marketplace, groups, and a full-featured admin control panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

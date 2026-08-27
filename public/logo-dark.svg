@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" fill="none">
+  <defs>
+    <!-- Background Icon Glow & Gradients for Dark/Blue Header -->
+    <linearGradient id="darkIconBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="50%" stop-color="#4F46E5" />
+      <stop offset="100%" stop-color="#9333EA" />
+    </linearGradient>
+
+    <!-- Z Neon Gradient -->
+    <linearGradient id="darkZNeonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="50%" stop-color="#EC4899" />
+      <stop offset="100%" stop-color="#F43F5E" />
+    </linearGradient>
+
+    <!-- Glass Sheen Border -->
+    <linearGradient id="darkSheen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.3" />
+    </linearGradient>
+
+    <filter id="darkDropGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000000" flood-opacity="0.3" />
+    </filter>
+  </defs>
+
+  <!-- Left Emblem / Icon Group -->
+  <g transform="translate(180, 180)" filter="url(#darkDropGlow)">
+    <!-- Squircle Background -->
+    <rect x="-140" y="-140" width="280" height="280" rx="72" fill="url(#darkIconBgGrad)" />
+    
+    <!-- Outer Glass Ring highlight -->
+    <rect x="-136" y="-136" width="272" height="272" rx="68" stroke="url(#darkSheen)" stroke-width="5" fill="none" />
+
+    <!-- Stylized Futuristic 'G' Monogram -->
+    <path d="M 25 -75 
+             C -45 -75 -85 -35 -85 10 
+             C -85 58 -45 92 18 92 
+             C 65 92 88 62 88 18 
+             L 10 18 
+             L 10 -8 
+             L 116 -8 
+             C 116 58 75 120 12 120 
+             C -68 120 -115 65 -115 5 
+             C -115 -60 -55 -105 32 -105 
+             C 68 -105 95 -90 112 -72 
+             L 82 -42 
+             C 68 -58 52 -75 25 -75 Z" 
+          fill="#FFFFFF" />
+
+    <!-- Lightning / Dynamic 'Z' Spark Accent in the middle -->
+    <path d="M 32 -42 
+             L 76 -42 
+             L 36 6 
+             L 74 6 
+             L 64 35 
+             L 15 35 
+             L 55 -12 
+             L 20 -12 Z" 
+          fill="url(#darkZNeonGrad)" />
+
+    <!-- Orbit Sparkle Dot -->
+    <circle cx="92" cy="-92" r="14" fill="#38BDF8" />
+    <circle cx="92" cy="-92" r="6" fill="#FFFFFF" />
+  </g>
+
+  <!-- Typography Brand Section (High Contrast White on Blue/Dark Header) -->
+  <g id="brand-typography">
+    <!-- "Gen" -->
+    <text x="365" y="240" 
+          font-family="system-ui, -apple-system, 'Plus Jakarta Sans', 'Inter', 'Segoe UI', Roboto, sans-serif" 
+          font-weight="900" 
+          font-size="172" 
+          fill="#FFFFFF" 
+          letter-spacing="-3">Gen</text>
+
+    <!-- "Z" Styled & Gradient -->
+    <text x="675" y="240" 
+          font-family="system-ui, -apple-system, 'Plus Jakarta Sans', 'Inter', 'Segoe UI', Roboto, sans-serif" 
+          font-weight="900" 
+          font-size="182" 
+          fill="url(#darkZNeonGrad)" 
+          letter-spacing="-2">Z</text>
+
+    <!-- "book" in Pure Crisp White (Passes high contrast on blue header) -->
+    <text x="795" y="240" 
+          font-family="system-ui, -apple-system, 'Plus Jakarta Sans', 'Inter', 'Segoe UI', Roboto, sans-serif" 
+          font-weight="900" 
+          font-size="172" 
+          fill="#FFFFFF" 
+          letter-spacing="-3">book</text>
+
+    <!-- Subtle Premium Dot / Badge -->
+    <circle cx="1195" cy="145" r="16" fill="url(#darkZNeonGrad)" />
+    <circle cx="1195" cy="145" r="7" fill="#FFFFFF" />
+  </g>
+</svg>
