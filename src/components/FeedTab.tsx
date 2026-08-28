@@ -32,7 +32,7 @@ export const FeedTab: React.FC = () => {
   );
 
   return (
-    <div className="w-full bg-white dark:bg-[#242526] sm:border-x border-gray-200 dark:border-gray-700/80 divide-y divide-gray-200 dark:divide-gray-700/80">
+    <div className="w-full bg-white dark:bg-[#242526] divide-y divide-gray-200 dark:divide-gray-700/80">
       {/* Stories Bar */}
       <StoriesBar />
 

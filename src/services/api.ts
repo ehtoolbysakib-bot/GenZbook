@@ -158,7 +158,7 @@ export const api = {
     const res = await fetch(`${API_BASE}/posts/${postId}/react`, {
       method: 'POST',
       headers: getHeaders(),
-      body: JSON.stringify({ userId, reaction }),
+      body: JSON.stringify({ userId, reaction, reactionType: reaction }),
     });
     return res.json();
   },
@@ -176,6 +176,41 @@ export const api = {
     const res = await fetch(`${API_BASE}/posts/${postId}/comments/${commentId}`, {
       method: 'DELETE',
       headers: getHeaders(),
+    });
+    return res.json();
+  },
+
+  async reactToComment(postId: string, commentId: string, userId: string, reaction: ReactionType): Promise<Post> {
+    const res = await fetch(`${API_BASE}/posts/${postId}/comments/${commentId}/react`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ userId, reaction, reactionType: reaction }),
+    });
+    return res.json();
+  },
+
+  async replyToComment(postId: string, commentId: string, authorId: string, text: string, mediaUrl?: string): Promise<Post> {
+    const res = await fetch(`${API_BASE}/posts/${postId}/comments/${commentId}/reply`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ authorId, text, mediaUrl }),
+    });
+    return res.json();
+  },
+
+  async deleteReply(postId: string, commentId: string, replyId: string): Promise<Post> {
+    const res = await fetch(`${API_BASE}/posts/${postId}/comments/${commentId}/replies/${replyId}`, {
+      method: 'DELETE',
+      headers: getHeaders(),
+    });
+    return res.json();
+  },
+
+  async reactToReply(postId: string, commentId: string, replyId: string, userId: string, reaction: ReactionType): Promise<Post> {
+    const res = await fetch(`${API_BASE}/posts/${postId}/comments/${commentId}/replies/${replyId}/react`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ userId, reaction, reactionType: reaction }),
     });
     return res.json();
   },

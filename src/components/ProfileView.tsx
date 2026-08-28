@@ -135,23 +135,25 @@ export const ProfileView: React.FC = () => {
   );
 
   return (
-    <div className="w-full max-w-2xl mx-auto py-2 px-0 sm:px-2 space-y-2.5">
+    <div className="w-full bg-white dark:bg-[#242526] divide-y divide-gray-200 dark:divide-gray-700/80">
       {/* Back button if viewing another user's profile */}
       {selectedUserId && (
-        <button
-          onClick={() => {
-            setSelectedUserId(null);
-            setActiveTab('feed');
-          }}
-          className="flex items-center gap-1.5 text-xs font-bold text-gray-700 dark:text-gray-300 px-3 py-1.5 bg-white dark:bg-[#242526] rounded-xl border border-gray-200 dark:border-gray-700 shadow-2xs hover:bg-gray-50 mx-2 sm:mx-0 transition-colors"
-        >
-          <ArrowLeft size={16} /> ফিরে যান (Feed)
-        </button>
+        <div className="p-2.5 bg-white dark:bg-[#242526]">
+          <button
+            onClick={() => {
+              setSelectedUserId(null);
+              setActiveTab('feed');
+            }}
+            className="flex items-center gap-1.5 text-xs font-bold text-gray-700 dark:text-gray-300 px-3 py-1.5 bg-gray-100 dark:bg-gray-800 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+          >
+            <ArrowLeft size={16} /> ফিরে যান (Feed)
+          </button>
+        </div>
       )}
 
-      {/* Profile Header Card */}
-      <div className="bg-white dark:bg-[#242526] border-y sm:border sm:rounded-xl border-gray-200 dark:border-gray-700 overflow-hidden shadow-xs">
-        {/* Optional Cover Photo Area - No default background image */}
+      {/* Profile Header Area */}
+      <div className="bg-white dark:bg-[#242526] overflow-hidden">
+        {/* Optional Cover Photo Area */}
         {targetUser.coverPhoto ? (
           <div className="relative w-full h-40 sm:h-52 bg-gray-200 dark:bg-gray-800">
             <img
@@ -343,9 +345,9 @@ export const ProfileView: React.FC = () => {
 
       {/* Main View: "পরিচিতি ও তথ্য" Section followed by Posts */}
       {activeProfileTab === 'all' && (
-        <div className="space-y-2.5">
-          {/* পরিচিতি ও তথ্য (Intro & Info Card) */}
-          <div className="bg-white dark:bg-[#242526] p-4 border-y sm:border sm:rounded-xl border-gray-200 dark:border-gray-700 shadow-xs space-y-3">
+        <div className="divide-y divide-gray-200 dark:divide-gray-700/80">
+          {/* পরিচিতি ও তথ্য (Intro & Info Section) */}
+          <div className="p-4 bg-white dark:bg-[#242526] space-y-3">
             <div className="flex items-center justify-between pb-2 border-b border-gray-100 dark:border-gray-800">
               <h2 className="font-bold text-sm text-gray-900 dark:text-white flex items-center gap-1.5">
                 <Info size={16} className="text-[#1877F2]" />
@@ -448,15 +450,11 @@ export const ProfileView: React.FC = () => {
           {isMe && <CreatePostBox />}
 
           {/* Posts List Section */}
-          <div className="space-y-2.5">
-            <div className="px-3 sm:px-1 py-1 flex items-center justify-between text-xs font-bold text-gray-500 dark:text-gray-400">
-              <span>পোস্টসমূহ ({userPosts.length})</span>
-            </div>
-
+          <div className="divide-y divide-gray-200 dark:divide-gray-700/80">
             {userPosts.length > 0 ? (
               userPosts.map(p => <PostCard key={p.id} post={p} />)
             ) : (
-              <div className="bg-white dark:bg-[#242526] p-8 text-center rounded-xl border border-gray-200 dark:border-gray-700 text-xs text-gray-400 shadow-xs">
+              <div className="bg-white dark:bg-[#242526] p-8 text-center text-xs text-gray-400">
                 এখনও কোনো পোস্ট প্রকাশিত হয়নি।
               </div>
             )}
@@ -466,7 +464,7 @@ export const ProfileView: React.FC = () => {
 
       {/* Friends Tab View */}
       {activeProfileTab === 'friends' && (
-        <div className="bg-white dark:bg-[#242526] p-4 border-y sm:border sm:rounded-xl border-gray-200 dark:border-gray-700 shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#242526]">
           <h3 className="font-bold text-sm text-gray-900 dark:text-white mb-3">
             বন্ধুরা ({targetUser.friends?.length || 0})
           </h3>

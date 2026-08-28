@@ -42,53 +42,57 @@ export const FriendsTab: React.FC = () => {
   );
 
   return (
-    <div className="w-full max-w-2xl mx-auto py-2 px-0 sm:px-2 space-y-2">
-      {/* Sub Tabs */}
-      <div className="bg-white dark:bg-[#242526] p-2 border-y sm:border sm:rounded-xl border-gray-200 dark:border-gray-700 flex gap-2 shadow-xs">
+    <div className="w-full bg-white dark:bg-[#242526] divide-y divide-gray-200 dark:divide-gray-700/80">
+      {/* Sub Tabs Pill Bar */}
+      <div className="p-2.5 flex items-center gap-2 bg-white dark:bg-[#242526]">
         <button
           onClick={() => setActiveSubTab('requests')}
-          className={`flex-1 py-1.5 px-2 rounded-full text-xs font-bold transition-all ${
+          className={`flex-1 py-1.5 px-2 rounded-full text-xs font-bold transition-all text-center ${
             activeSubTab === 'requests'
               ? 'bg-[#1877F2] text-white'
-              : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
+              : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
           }`}
         >
           {t('friendRequests')} ({requestUsers.length})
         </button>
         <button
           onClick={() => setActiveSubTab('suggestions')}
-          className={`flex-1 py-1.5 px-2 rounded-full text-xs font-bold transition-all ${
+          className={`flex-1 py-1.5 px-2 rounded-full text-xs font-bold transition-all text-center ${
             activeSubTab === 'suggestions'
               ? 'bg-[#1877F2] text-white'
-              : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
+              : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
           }`}
         >
           পরামর্শসমূহ ({suggestionUsers.length})
         </button>
         <button
           onClick={() => setActiveSubTab('all')}
-          className={`flex-1 py-1.5 px-2 rounded-full text-xs font-bold transition-all ${
+          className={`flex-1 py-1.5 px-2 rounded-full text-xs font-bold transition-all text-center ${
             activeSubTab === 'all'
               ? 'bg-[#1877F2] text-white'
-              : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
+              : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
           }`}
         >
           সকল ফ্রেন্ড ({friendUsers.length})
         </button>
       </div>
 
-      {/* Requests Tab */}
+      {/* Requests Section */}
       {activeSubTab === 'requests' && (
-        <div className="bg-white dark:bg-[#242526] p-3 border-y sm:border sm:rounded-xl border-gray-200 dark:border-gray-700 shadow-xs">
-          <h3 className="font-bold text-sm text-gray-900 dark:text-white mb-3 flex items-center justify-between">
-            <span>{t('friendRequests')}</span>
-            <span className="text-xs text-blue-600 dark:text-blue-400">{requestUsers.length} টি অনুরোধ</span>
-          </h3>
+        <div>
+          <div className="px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800/40 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+            <span className="font-bold text-xs sm:text-sm text-gray-900 dark:text-white">
+              {t('friendRequests')}
+            </span>
+            <span className="text-xs text-[#1877F2] dark:text-blue-400 font-bold">
+              {requestUsers.length} টি অনুরোধ
+            </span>
+          </div>
 
           {requestUsers.length > 0 ? (
-            <div className="space-y-3">
+            <div className="divide-y divide-gray-100 dark:divide-gray-800">
               {requestUsers.map(user => (
-                <div key={user.id} className="flex items-center gap-3 p-2.5 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-100 dark:border-gray-700/60">
+                <div key={user.id} className="p-3 sm:px-4 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
                   <img
                     src={getUserAvatar(user.avatar, user.gender)}
                     alt={user.name}
@@ -97,7 +101,7 @@ export const FriendsTab: React.FC = () => {
                       setSelectedUserId(user.id);
                       setActiveTab('profile');
                     }}
-                    className="w-16 h-16 rounded-full object-cover cursor-pointer shrink-0 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800"
+                    className="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover cursor-pointer shrink-0 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800"
                   />
                   <div className="flex-1 min-w-0">
                     <div 
@@ -107,7 +111,7 @@ export const FriendsTab: React.FC = () => {
                       }}
                       className="cursor-pointer"
                     >
-                      <p className="font-bold text-sm text-gray-900 dark:text-white truncate">
+                      <p className="font-bold text-sm text-gray-900 dark:text-white truncate hover:underline">
                         {user.name}
                       </p>
                       <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
@@ -133,114 +137,120 @@ export const FriendsTab: React.FC = () => {
               ))}
             </div>
           ) : (
-            <div className="py-8 text-center text-xs text-gray-400">
+            <div className="py-12 text-center text-xs text-gray-400">
               কোনো মুলতুবি ফ্রেন্ড রিকোয়েস্ট নেই।
             </div>
           )}
         </div>
       )}
 
-      {/* Suggestions Tab */}
+      {/* Suggestions Section */}
       {activeSubTab === 'suggestions' && (
-        <div className="bg-white dark:bg-[#242526] p-3 border-y sm:border sm:rounded-xl border-gray-200 dark:border-gray-700 shadow-xs">
-          <h3 className="font-bold text-sm text-gray-900 dark:text-white mb-3">
-            আপনি যাদের চিনতে পারেন (Suggestions)
-          </h3>
+        <div>
+          <div className="px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800/40 border-b border-gray-100 dark:border-gray-800">
+            <span className="font-bold text-xs sm:text-sm text-gray-900 dark:text-white">
+              আপনি যাদের চিনতে পারেন (Suggestions)
+            </span>
+          </div>
 
           {suggestionUsers.length > 0 ? (
-            <div className="grid grid-cols-2 gap-2 sm:gap-3">
+            <div className="divide-y divide-gray-100 dark:divide-gray-800">
               {suggestionUsers.map(user => (
                 <div
                   key={user.id}
-                  className="bg-gray-50 dark:bg-gray-800/70 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 flex flex-col justify-between p-3 text-center"
+                  className="p-3 sm:px-4 flex items-center justify-between gap-3 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
                 >
                   <div
                     onClick={() => {
                       setSelectedUserId(user.id);
                       setActiveTab('profile');
                     }}
-                    className="cursor-pointer"
+                    className="flex items-center gap-3 cursor-pointer min-w-0 flex-1"
                   >
                     <img
                       src={getUserAvatar(user.avatar, user.gender)}
                       alt={user.name}
                       referrerPolicy="no-referrer"
-                      className="w-20 h-20 rounded-full mx-auto object-cover border border-gray-300 dark:border-gray-600 mb-2 bg-gray-100 dark:bg-gray-800"
+                      className="w-13 h-13 sm:w-14 sm:h-14 rounded-full object-cover border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800 shrink-0"
                     />
-                    <p className="font-bold text-xs sm:text-sm text-gray-900 dark:text-white truncate">
-                      {user.name}
-                    </p>
-                    <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
-                      @{user.username}
-                    </p>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold text-sm text-gray-900 dark:text-white truncate hover:underline">
+                        {user.name}
+                      </p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                        @{user.username} {user.livesIn ? `• ${user.livesIn}` : ''}
+                      </p>
+                    </div>
                   </div>
                   <button
                     onClick={() => sendFriendRequest(user.id)}
-                    className="mt-3 w-full py-1.5 bg-[#1877F2] hover:bg-blue-600 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs"
+                    className="px-3.5 py-1.5 bg-[#1877F2] hover:bg-blue-600 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs shrink-0"
                   >
-                    <UserPlus size={14} /> {t('addFriend')}
+                    <UserPlus size={13} /> {t('addFriend')}
                   </button>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="py-8 text-center text-xs text-gray-400">
+            <div className="py-12 text-center text-xs text-gray-400">
               কোনো নতুন সাজেশন পাওয়া যায়নি।
             </div>
           )}
         </div>
       )}
 
-      {/* All Friends Tab */}
+      {/* All Friends Section */}
       {activeSubTab === 'all' && (
-        <div className="bg-white dark:bg-[#242526] p-3 border-y sm:border sm:rounded-xl border-gray-200 dark:border-gray-700 shadow-xs">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-bold text-sm text-gray-900 dark:text-white flex items-center gap-1.5">
-              <Users size={16} className="text-[#1877F2]" />
-              <span>সকল ফ্রেন্ড ({friendUsers.length})</span>
-            </h3>
-          </div>
+        <div>
+          <div className="p-3 bg-gray-50 dark:bg-gray-800/40 border-b border-gray-100 dark:border-gray-800 space-y-2">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-xs sm:text-sm text-gray-900 dark:text-white flex items-center gap-1.5">
+                <Users size={16} className="text-[#1877F2]" />
+                <span>সকল ফ্রেন্ড ({friendUsers.length})</span>
+              </h3>
+            </div>
 
-          {/* Search friends input */}
-          <div className="relative mb-3">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ফ্রেন্ড তালিকায় অনুসন্ধান করুন..."
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white outline-hidden"
-            />
+            {/* Search friends input */}
+            <div className="relative">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="ফ্রেন্ড তালিকায় অনুসন্ধান করুন..."
+                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white outline-hidden"
+              />
+            </div>
           </div>
 
           {filteredFriends.length > 0 ? (
-            <div className="space-y-2">
+            <div className="divide-y divide-gray-100 dark:divide-gray-800">
               {filteredFriends.map(friend => (
-                <div key={friend.id} className="flex items-center justify-between p-2 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                <div key={friend.id} className="p-3 sm:px-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
                   <div 
                     onClick={() => {
                       setSelectedUserId(friend.id);
                       setActiveTab('profile');
                     }}
-                    className="flex items-center gap-2.5 cursor-pointer"
+                    className="flex items-center gap-3 cursor-pointer min-w-0 flex-1"
                   >
                     <img
                       src={getUserAvatar(friend.avatar, friend.gender)}
                       alt={friend.name}
                       referrerPolicy="no-referrer"
-                      className="w-11 h-11 rounded-full object-cover border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800"
+                      className="w-12 h-12 rounded-full object-cover border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800 shrink-0"
                     />
-                    <div>
-                      <p className="font-bold text-xs sm:text-sm text-gray-900 dark:text-white flex items-center gap-1">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold text-xs sm:text-sm text-gray-900 dark:text-white flex items-center gap-1 truncate hover:underline">
                         {friend.name}
                         {friend.isVerified && <span className="text-blue-500 text-xs">✓</span>}
                       </p>
-                      <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                      <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
                         @{friend.username} {friend.livesIn ? `• ${friend.livesIn}` : ''}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       onClick={() => startChatWithUser(friend.id)}
                       className="px-3 py-1.5 bg-blue-50 dark:bg-blue-900/30 text-[#1877F2] dark:text-blue-400 rounded-lg text-xs font-semibold hover:bg-blue-100"
@@ -248,9 +258,7 @@ export const FriendsTab: React.FC = () => {
                       মেসেজ
                     </button>
                     <button
-                      onClick={() => {
-                        unfriend(friend.id);
-                      }}
+                      onClick={() => unfriend(friend.id)}
                       className="p-1.5 text-gray-400 hover:text-red-500"
                       title="Unfriend"
                     >
@@ -261,7 +269,7 @@ export const FriendsTab: React.FC = () => {
               ))}
             </div>
           ) : (
-            <div className="py-6 text-center text-xs text-gray-400">
+            <div className="py-12 text-center text-xs text-gray-400">
               কোনো ফ্রেন্ড পাওয়া যায়নি।
             </div>
           )}

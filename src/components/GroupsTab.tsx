@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { PostCard } from './PostCard';
 import { CreatePostBox } from './CreatePostBox';
-import { Users, Plus, ArrowLeft, Shield, Check, Lock, Globe, X } from 'lucide-react';
+import { Users, Plus, ArrowLeft, Check, Lock, Globe, X } from 'lucide-react';
 
 const SAMPLE_GROUP_COVERS = [
   'https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=800&auto=format&fit=crop&q=80',
@@ -42,13 +42,13 @@ export const GroupsTab: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-2xl mx-auto py-2 px-0 sm:px-2 space-y-2">
+    <div className="w-full bg-white dark:bg-[#242526] divide-y divide-gray-200 dark:divide-gray-700/80">
       {/* If viewing a single Group */}
       {selectedGroup ? (
-        <div className="space-y-2">
-          {/* Group Header Card */}
-          <div className="bg-white dark:bg-[#242526] rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 shadow-xs">
-            <div className="relative h-36 sm:h-48 w-full bg-gray-800">
+        <div className="divide-y divide-gray-200 dark:divide-gray-700/80">
+          {/* Group Header */}
+          <div className="bg-white dark:bg-[#242526]">
+            <div className="relative h-40 sm:h-52 w-full bg-gray-800">
               <img
                 src={selectedGroup.coverUrl}
                 alt={selectedGroup.name}
@@ -57,43 +57,43 @@ export const GroupsTab: React.FC = () => {
               />
               <button
                 onClick={() => setActiveGroupId(null)}
-                className="absolute top-3 left-3 p-1.5 rounded-full bg-black/60 text-white hover:bg-black/80 flex items-center gap-1 text-xs"
+                className="absolute top-3 left-3 px-2.5 py-1.5 rounded-lg bg-black/60 text-white hover:bg-black/80 flex items-center gap-1.5 text-xs font-bold shadow-md"
               >
-                <ArrowLeft size={16} /> Back to Groups
+                <ArrowLeft size={15} /> গ্রুপ তালিকায় ফিরুন
               </button>
             </div>
 
-            <div className="p-3">
-              <h2 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white">
+            <div className="p-3.5 sm:p-4">
+              <h2 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">
                 {selectedGroup.name}
               </h2>
               <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 mt-1">
                 {selectedGroup.privacy === 'public' ? <Globe size={13} /> : <Lock size={13} />}
-                <span>{selectedGroup.privacy === 'public' ? 'Public group' : 'Private group'}</span>
+                <span>{selectedGroup.privacy === 'public' ? 'পাবলিক গ্রুপ' : 'প্রাইভেট গ্রুপ'}</span>
                 <span>•</span>
                 <span>{selectedGroup.memberIds.length} {t('groupMembers')}</span>
               </div>
-              <p className="text-xs text-gray-700 dark:text-gray-300 mt-2 leading-relaxed">
+              <p className="text-xs sm:text-sm text-gray-700 dark:text-gray-300 mt-2 leading-relaxed">
                 {selectedGroup.description}
               </p>
 
-              <div className="mt-3 pt-2.5 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between">
+              <div className="mt-3.5 pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between">
                 {selectedGroup.memberIds.includes(currentUser.id) ? (
                   <div className="flex items-center gap-2">
-                    <span className="px-3 py-1.5 bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 rounded text-xs font-semibold flex items-center gap-1">
+                    <span className="px-3 py-1.5 bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 rounded-lg text-xs font-bold flex items-center gap-1">
                       <Check size={14} /> {t('joinedGroup')}
                     </span>
                     <button
                       onClick={() => leaveGroup(selectedGroup.id)}
-                      className="px-3 py-1.5 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 text-gray-700 dark:text-gray-300 rounded text-xs"
+                      className="px-3 py-1.5 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 text-gray-700 dark:text-gray-300 rounded-lg text-xs font-semibold"
                     >
-                      Leave Group
+                      গ্রুপ ত্যাগ করুন
                     </button>
                   </div>
                 ) : (
                   <button
                     onClick={() => joinGroup(selectedGroup.id)}
-                    className="px-4 py-1.5 bg-[#1877F2] hover:bg-blue-600 text-white rounded text-xs font-bold shadow-2xs"
+                    className="px-4 py-1.5 bg-[#1877F2] hover:bg-blue-600 text-white rounded-lg text-xs font-bold shadow-2xs"
                   >
                     {t('joinGroup')}
                   </button>
@@ -108,23 +108,23 @@ export const GroupsTab: React.FC = () => {
           )}
 
           {/* Group Posts */}
-          <div className="space-y-2">
+          <div className="divide-y divide-gray-200 dark:divide-gray-700/80">
             {groupPosts.length > 0 ? (
               groupPosts.map(p => <PostCard key={p.id} post={p} />)
             ) : (
-              <div className="bg-white dark:bg-[#242526] p-8 text-center rounded-lg border border-gray-200 dark:border-gray-700 text-xs text-gray-400">
-                No posts in this group yet. Be the first to share!
+              <div className="py-12 text-center text-xs text-gray-400">
+                এই গ্রুপে এখনও কোনো পোস্ট নেই। প্রথম পোস্টটি আপনি করুন!
               </div>
             )}
           </div>
         </div>
       ) : (
         /* Groups Directory */
-        <div className="space-y-2">
-          <div className="bg-white dark:bg-[#242526] p-3 border-y sm:border sm:rounded-lg border-gray-200 dark:border-gray-700 flex items-center justify-between">
+        <div>
+          <div className="p-3.5 flex items-center justify-between bg-white dark:bg-[#242526]">
             <h2 className="font-bold text-base text-gray-900 dark:text-white flex items-center gap-2">
               <Users size={18} className="text-[#1877F2]" />
-              Facebook Lite Groups
+              গ্রুপসমূহ (Groups)
             </h2>
             <button
               onClick={() => setIsCreateModalOpen(true)}
@@ -135,42 +135,42 @@ export const GroupsTab: React.FC = () => {
             </button>
           </div>
 
-          <div className="space-y-2">
+          <div className="divide-y divide-gray-100 dark:divide-gray-800">
             {groups.map(group => {
               const isMember = group.memberIds.includes(currentUser.id);
 
               return (
                 <div
                   key={group.id}
-                  className="bg-white dark:bg-[#242526] p-3 border-y sm:border sm:rounded-lg border-gray-200 dark:border-gray-700 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-gray-800/60 transition-colors cursor-pointer"
+                  className="p-3 sm:px-4 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors cursor-pointer"
                   onClick={() => setActiveGroupId(group.id)}
                 >
                   <img
                     src={group.coverUrl}
                     alt={group.name}
                     referrerPolicy="no-referrer"
-                    className="w-14 h-14 rounded-lg object-cover border border-gray-300 dark:border-gray-600 shrink-0"
+                    className="w-14 h-14 rounded-xl object-cover border border-gray-300 dark:border-gray-600 shrink-0"
                   />
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-bold text-xs sm:text-sm text-gray-900 dark:text-white truncate">
+                    <h3 className="font-bold text-sm text-gray-900 dark:text-white truncate hover:underline">
                       {group.name}
                     </h3>
                     <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
-                      {group.memberIds.length} {t('groupMembers')} • {group.privacy}
+                      {group.memberIds.length} {t('groupMembers')} • {group.privacy === 'public' ? 'পাবলিক' : 'প্রাইভেট'}
                     </p>
                     <p className="text-xs text-gray-600 dark:text-gray-300 line-clamp-1 mt-0.5">
                       {group.description}
                     </p>
                   </div>
-                  <div onClick={(e) => e.stopPropagation()}>
+                  <div onClick={(e) => e.stopPropagation()} className="shrink-0">
                     {isMember ? (
-                      <span className="px-2 py-1 text-[11px] font-semibold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 rounded border border-emerald-300 dark:border-emerald-800">
+                      <span className="px-2.5 py-1 text-[11px] font-semibold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 rounded-lg border border-emerald-300 dark:border-emerald-800">
                         {t('joinedGroup')}
                       </span>
                     ) : (
                       <button
                         onClick={() => joinGroup(group.id)}
-                        className="px-3 py-1 text-xs font-bold text-white bg-[#1877F2] hover:bg-blue-600 rounded"
+                        className="px-3 py-1.5 text-xs font-bold text-white bg-[#1877F2] hover:bg-blue-600 rounded-lg shadow-2xs"
                       >
                         {t('joinGroup')}
                       </button>
@@ -208,7 +208,7 @@ export const GroupsTab: React.FC = () => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Bangladesh Photography Club"
-                  className="w-full mt-1 px-3 py-1.5 text-xs rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white outline-hidden"
+                  className="w-full mt-1 px-3 py-1.5 text-xs rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white outline-hidden"
                 />
               </div>
 
@@ -217,7 +217,7 @@ export const GroupsTab: React.FC = () => {
                 <select
                   value={privacy}
                   onChange={(e) => setPrivacy(e.target.value as any)}
-                  className="w-full mt-1 px-3 py-1.5 text-xs rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white outline-hidden"
+                  className="w-full mt-1 px-3 py-1.5 text-xs rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white outline-hidden"
                 >
                   <option value="public">Public (Anyone can see and join)</option>
                   <option value="private">Private (Only members can see posts)</option>
@@ -234,7 +234,7 @@ export const GroupsTab: React.FC = () => {
                       alt="Sample"
                       referrerPolicy="no-referrer"
                       onClick={() => setCoverUrl(url)}
-                      className={`w-14 h-10 rounded object-cover cursor-pointer border-2 ${
+                      className={`w-14 h-10 rounded-lg object-cover cursor-pointer border-2 ${
                         coverUrl === url ? 'border-blue-500 scale-105' : 'border-transparent opacity-70'
                       }`}
                     />
@@ -249,7 +249,7 @@ export const GroupsTab: React.FC = () => {
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="What is this group about..."
                   rows={2}
-                  className="w-full mt-1 px-3 py-1.5 text-xs rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white outline-hidden"
+                  className="w-full mt-1 px-3 py-1.5 text-xs rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white outline-hidden"
                 />
               </div>
 

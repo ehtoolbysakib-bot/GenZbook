@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { Post, ReactionType } from '../types';
 import { 
@@ -7,6 +7,7 @@ import {
   Check, Heart, Smile
 } from 'lucide-react';
 import { getUserAvatar } from '../utils/avatars';
+import { CommentItem } from './CommentItem';
 
 interface PostCardProps {
   post: Post;
@@ -28,7 +29,6 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
     currentUser, 
     toggleReaction, 
     addComment, 
-    deleteComment, 
     deletePost, 
     pinPost, 
     sharePost, 
@@ -49,6 +49,86 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportReasonText, setReportReasonText] = useState('স্প্যাম বা বিভ্রান্তিকর তথ্য');
+
+  // Input ref to focus on comment button click
+  const commentInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Long press refs for like button
+  const longPressTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const isLongPressTriggeredRef = useRef<boolean>(false);
+  const hoverTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const reactionPickerContainerRef = useRef<HTMLDivElement | null>(null);
+
+  // Click outside to close reaction picker
+  useEffect(() => {
+    if (!showReactionPicker) return;
+    const handleDocumentClick = (e: MouseEvent | TouchEvent) => {
+      if (
+        reactionPickerContainerRef.current && 
+        !reactionPickerContainerRef.current.contains(e.target as Node)
+      ) {
+        setShowReactionPicker(false);
+      }
+    };
+    document.addEventListener('mousedown', handleDocumentClick);
+    document.addEventListener('touchstart', handleDocumentClick);
+    return () => {
+      document.removeEventListener('mousedown', handleDocumentClick);
+      document.removeEventListener('touchstart', handleDocumentClick);
+    };
+  }, [showReactionPicker]);
+
+  const handlePressStart = () => {
+    isLongPressTriggeredRef.current = false;
+    if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
+    longPressTimerRef.current = setTimeout(() => {
+      isLongPressTriggeredRef.current = true;
+      setShowReactionPicker(true);
+      if (typeof navigator !== 'undefined' && navigator.vibrate) {
+        try { navigator.vibrate(30); } catch {}
+      }
+    }, 400); // 400ms press & hold triggers reactions panel
+  };
+
+  const handlePressEnd = () => {
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  };
+
+  const handleLikeClick = (e: React.MouseEvent) => {
+    // If long press triggered the picker, don't execute normal click
+    if (isLongPressTriggeredRef.current) {
+      isLongPressTriggeredRef.current = false;
+      return;
+    }
+
+    // If reaction picker is currently visible, clicking button closes it
+    if (showReactionPicker) {
+      setShowReactionPicker(false);
+      return;
+    }
+
+    // Normal direct click toggles like/reaction directly
+    toggleReaction(post.id, myReaction ? myReaction : 'like');
+  };
+
+  const handleMouseEnter = () => {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    // On desktop, resting cursor for 600ms opens reaction picker
+    hoverTimerRef.current = setTimeout(() => {
+      setShowReactionPicker(true);
+    }, 600);
+  };
+
+  const handleMouseLeave = () => {
+    if (hoverTimerRef.current) {
+      clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+    handlePressEnd();
+  };
 
   const author = users.find(u => String(u.id) === String(post.authorId));
   if (!author) return null;
@@ -109,6 +189,17 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
   const distinctReactions = Array.from(new Set(reactionValues));
 
   const currentReactionObj = REACTIONS.find(r => r.type === myReaction);
+
+  const handleToggleComments = () => {
+    if (!showComments) {
+      setShowComments(true);
+      setTimeout(() => {
+        commentInputRef.current?.focus();
+      }, 100);
+    } else {
+      setShowComments(false);
+    }
+  };
 
   return (
     <article className="bg-white dark:bg-[#242526] overflow-visible">
@@ -270,7 +361,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
           </div>
           <div className="flex items-center gap-3">
             {totalComments > 0 && (
-              <button onClick={() => setShowComments(!showComments)} className="hover:underline">
+              <button onClick={handleToggleComments} className="hover:underline">
                 {totalComments} {t('comments')}
               </button>
             )}
@@ -283,23 +374,26 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
 
       {/* Action Buttons Row with Reaction Picker */}
       <div className="px-2 py-1 flex items-center justify-around relative">
-        {/* Reaction Popover */}
+        {/* Reaction Popover (Opens on long press or sustained hover) */}
         {showReactionPicker && (
           <div 
-            onMouseLeave={() => setShowReactionPicker(false)}
-            className="absolute -top-11 left-2 z-30 bg-white dark:bg-[#242526] rounded-full shadow-xl border border-gray-200 dark:border-gray-700 px-2 py-1 flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2 duration-150"
+            ref={reactionPickerContainerRef}
+            onMouseLeave={handleMouseLeave}
+            className="absolute -top-12 left-2 z-40 bg-white dark:bg-[#242526] rounded-full shadow-2xl border border-gray-200 dark:border-gray-700 px-2.5 py-1.5 flex items-center gap-2 animate-in fade-in zoom-in-90 slide-in-from-bottom-2 duration-150 select-none"
           >
             {REACTIONS.map(r => (
               <button
                 key={r.type}
-                onClick={() => {
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
                   toggleReaction(post.id, r.type);
                   setShowReactionPicker(false);
                 }}
-                className="text-2xl hover:scale-135 transition-transform active:scale-95 duration-100 p-0.5"
+                className="text-2xl hover:scale-135 active:scale-95 transition-transform duration-150 p-1 flex flex-col items-center hover:-translate-y-1"
                 title={r.label}
               >
-                {r.emoji}
+                <span>{r.emoji}</span>
               </button>
             ))}
           </div>
@@ -307,14 +401,21 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
 
         {/* Like/Reaction Button */}
         <button
-          onClick={() => toggleReaction(post.id, myReaction ? myReaction : 'like')}
-          onMouseEnter={() => setShowReactionPicker(true)}
-          className={`flex-1 py-1.5 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors ${
+          type="button"
+          onClick={handleLikeClick}
+          onMouseDown={handlePressStart}
+          onMouseUp={handlePressEnd}
+          onTouchStart={handlePressStart}
+          onTouchEnd={handlePressEnd}
+          onTouchCancel={handlePressEnd}
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
+          className={`flex-1 py-1.5 rounded-md select-none hover:bg-gray-100 dark:hover:bg-gray-800 active:bg-gray-200 dark:active:bg-gray-700 flex items-center justify-center gap-1.5 text-xs font-semibold transition-all ${
             currentReactionObj ? currentReactionObj.color : 'text-gray-600 dark:text-gray-300'
           }`}
         >
           {currentReactionObj ? (
-            <span className="text-base leading-none">{currentReactionObj.emoji}</span>
+            <span className="text-base leading-none animate-in zoom-in-75 duration-150">{currentReactionObj.emoji}</span>
           ) : (
             <ThumbsUp size={16} />
           )}
@@ -323,7 +424,8 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
 
         {/* Comment Button */}
         <button
-          onClick={() => setShowComments(!showComments)}
+          type="button"
+          onClick={handleToggleComments}
           className="flex-1 py-1.5 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300 transition-colors"
         >
           <MessageSquare size={16} />
@@ -332,6 +434,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
 
         {/* Share Button */}
         <button
+          type="button"
           onClick={() => setShowShareModal(true)}
           className="flex-1 py-1.5 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300 transition-colors"
         >
@@ -354,16 +457,17 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
             <div className="flex-1 space-y-1.5">
               <div className="relative">
                 <input
+                  ref={commentInputRef}
                   type="text"
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
                   placeholder={t('writeComment')}
-                  className="w-full px-3 py-1.5 pr-8 text-xs rounded-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-[#242526] text-gray-900 dark:text-white outline-hidden focus:ring-1 focus:ring-blue-500"
+                  className="w-full px-3 py-1.5 pr-8 text-xs rounded-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-[#242526] text-gray-900 dark:text-white outline-hidden focus:ring-1 focus:ring-[#1877F2]"
                 />
                 <button
                   type="submit"
                   disabled={!commentText.trim() && !commentImageUrl.trim()}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[#1877F2] disabled:opacity-30"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[#1877F2] disabled:opacity-30 hover:opacity-80"
                 >
                   <Send size={14} />
                 </button>
@@ -372,48 +476,17 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
           </form>
 
           {/* Comments List */}
-          <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+          <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
             {post.comments && post.comments.length > 0 ? (
-              post.comments.map((c) => {
-                const commentAuthor = users.find(u => u.id === c.authorId);
-                if (!commentAuthor) return null;
-                const canDelete = currentUser ? (currentUser.id === c.authorId || isOwner || isAdmin) : false;
-
-                return (
-                  <div key={c.id} className="flex items-start gap-2 group">
-                    <img
-                      src={getUserAvatar(commentAuthor.avatar, commentAuthor.gender)}
-                      alt={commentAuthor.name}
-                      referrerPolicy="no-referrer"
-                      className="w-7 h-7 rounded-full object-cover shrink-0 mt-0.5 bg-gray-100 dark:bg-gray-800"
-                    />
-                    <div className="flex-1">
-                      <div className="bg-gray-100 dark:bg-gray-800 rounded-2xl px-3 py-2 inline-block max-w-full text-xs">
-                        <div className="flex items-center gap-1 font-bold text-gray-900 dark:text-white">
-                          <span>{commentAuthor.name}</span>
-                          {commentAuthor.isVerified && (
-                            <span className="text-[#1877F2] text-[10px]">✓</span>
-                          )}
-                        </div>
-                        <p className="text-gray-800 dark:text-gray-200 mt-0.5 whitespace-pre-wrap break-words">
-                          {c.text}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-3 text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 px-2">
-                        <span>{formatTime(c.createdAt)}</span>
-                        {canDelete && (
-                          <button
-                            onClick={() => deleteComment(post.id, c.id)}
-                            className="text-red-500 hover:underline"
-                          >
-                            {t('delete')}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })
+              post.comments.map((c) => (
+                <CommentItem
+                  key={c.id}
+                  postId={post.id}
+                  comment={c}
+                  isPostOwner={isOwner}
+                  isAdmin={isAdmin}
+                />
+              ))
             ) : (
               <p className="text-center text-xs text-gray-400 py-2">
                 No comments yet. Be the first to comment!

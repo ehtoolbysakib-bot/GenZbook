@@ -104,6 +104,10 @@ interface AppContextType {
   toggleReaction: (postId: string, reaction: ReactionType) => Promise<void>;
   addComment: (postId: string, text: string, mediaUrl?: string) => Promise<void>;
   deleteComment: (postId: string, commentId: string) => Promise<void>;
+  reactToComment: (postId: string, commentId: string, reaction: ReactionType) => Promise<void>;
+  replyToComment: (postId: string, commentId: string, text: string, mediaUrl?: string) => Promise<void>;
+  deleteReply: (postId: string, commentId: string, replyId: string) => Promise<void>;
+  reactToReply: (postId: string, commentId: string, replyId: string, reaction: ReactionType) => Promise<void>;
   sharePost: (postId: string) => Promise<void>;
   pinPost: (postId: string) => Promise<void>;
   reportPost: (postId: string, reason: string) => Promise<void>;
@@ -589,13 +593,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const toggleReaction = async (postId: string, reaction: ReactionType) => {
-    if (!currentUser) return;
+    if (!currentUser) {
+      setIsAuthModalOpen(true);
+      return;
+    }
 
     // Optimistic UI update
     setPosts(prev => prev.map(p => {
       if (p.id !== postId) return p;
-      const current = p.reactions[currentUser.id];
-      const nextReactions = { ...p.reactions };
+      const current = p.reactions ? p.reactions[currentUser.id] : undefined;
+      const nextReactions = { ...(p.reactions || {}) };
       if (current === reaction) {
         delete nextReactions[currentUser.id];
       } else {
@@ -606,7 +613,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     try {
       const updatedPost = await api.reactToPost(postId, currentUser.id, reaction);
-      if (updatedPost) {
+      if (updatedPost && updatedPost.id) {
         setPosts(prev => prev.map(p => p.id === postId ? updatedPost : p));
       }
     } catch (err) {
@@ -640,6 +647,145 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       await api.deleteComment(postId, commentId);
     } catch (err) {
       console.error('Failed to delete comment:', err);
+    }
+  };
+
+  const reactToComment = async (postId: string, commentId: string, reaction: ReactionType) => {
+    if (!currentUser) {
+      setIsAuthModalOpen(true);
+      return;
+    }
+
+    setPosts(prev => prev.map(p => {
+      if (p.id !== postId) return p;
+      return {
+        ...p,
+        comments: (p.comments || []).map(c => {
+          if (c.id !== commentId) return c;
+          const current = c.reactions ? c.reactions[currentUser.id] : undefined;
+          const nextReactions = { ...(c.reactions || {}) };
+          if (current === reaction) {
+            delete nextReactions[currentUser.id];
+          } else {
+            nextReactions[currentUser.id] = reaction;
+          }
+          return { ...c, reactions: nextReactions };
+        })
+      };
+    }));
+
+    try {
+      const updatedPost = await api.reactToComment(postId, commentId, currentUser.id, reaction);
+      if (updatedPost && updatedPost.id) {
+        setPosts(prev => prev.map(p => p.id === postId ? updatedPost : p));
+      }
+    } catch (err) {
+      console.error('Failed to react to comment:', err);
+    }
+  };
+
+  const replyToComment = async (postId: string, commentId: string, text: string, mediaUrl?: string) => {
+    if (!currentUser || (!text.trim() && !mediaUrl)) {
+      if (!currentUser) setIsAuthModalOpen(true);
+      return;
+    }
+
+    const optimisticReply = {
+      id: 'rep_' + Date.now(),
+      commentId,
+      authorId: currentUser.id,
+      text: text.trim(),
+      mediaUrl,
+      createdAt: Date.now(),
+      reactions: {}
+    };
+
+    setPosts(prev => prev.map(p => {
+      if (p.id !== postId) return p;
+      return {
+        ...p,
+        comments: (p.comments || []).map(c => {
+          if (c.id !== commentId) return c;
+          return {
+            ...c,
+            replies: [...(c.replies || []), optimisticReply]
+          };
+        })
+      };
+    }));
+
+    try {
+      const updatedPost = await api.replyToComment(postId, commentId, currentUser.id, text.trim(), mediaUrl);
+      if (updatedPost && updatedPost.id) {
+        setPosts(prev => prev.map(p => p.id === postId ? updatedPost : p));
+      }
+    } catch (err) {
+      console.error('Failed to reply to comment:', err);
+    }
+  };
+
+  const deleteReply = async (postId: string, commentId: string, replyId: string) => {
+    setPosts(prev => prev.map(p => {
+      if (p.id !== postId) return p;
+      return {
+        ...p,
+        comments: (p.comments || []).map(c => {
+          if (c.id !== commentId) return c;
+          return {
+            ...c,
+            replies: (c.replies || []).filter(r => r.id !== replyId)
+          };
+        })
+      };
+    }));
+
+    try {
+      const updatedPost = await api.deleteReply(postId, commentId, replyId);
+      if (updatedPost && updatedPost.id) {
+        setPosts(prev => prev.map(p => p.id === postId ? updatedPost : p));
+      }
+    } catch (err) {
+      console.error('Failed to delete reply:', err);
+    }
+  };
+
+  const reactToReply = async (postId: string, commentId: string, replyId: string, reaction: ReactionType) => {
+    if (!currentUser) {
+      setIsAuthModalOpen(true);
+      return;
+    }
+
+    setPosts(prev => prev.map(p => {
+      if (p.id !== postId) return p;
+      return {
+        ...p,
+        comments: (p.comments || []).map(c => {
+          if (c.id !== commentId) return c;
+          return {
+            ...c,
+            replies: (c.replies || []).map(r => {
+              if (r.id !== replyId) return r;
+              const current = r.reactions ? r.reactions[currentUser.id] : undefined;
+              const nextReactions = { ...(r.reactions || {}) };
+              if (current === reaction) {
+                delete nextReactions[currentUser.id];
+              } else {
+                nextReactions[currentUser.id] = reaction;
+              }
+              return { ...r, reactions: nextReactions };
+            })
+          };
+        })
+      };
+    }));
+
+    try {
+      const updatedPost = await api.reactToReply(postId, commentId, replyId, currentUser.id, reaction);
+      if (updatedPost && updatedPost.id) {
+        setPosts(prev => prev.map(p => p.id === postId ? updatedPost : p));
+      }
+    } catch (err) {
+      console.error('Failed to react to reply:', err);
     }
   };
 
@@ -1228,6 +1374,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         toggleReaction,
         addComment,
         deleteComment,
+        reactToComment,
+        replyToComment,
+        deleteReply,
+        reactToReply,
         sharePost,
         pinPost,
         reportPost,

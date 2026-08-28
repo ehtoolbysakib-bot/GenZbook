@@ -34,10 +34,10 @@ export const NotificationsTab: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-2xl mx-auto py-2 px-0 sm:px-2 space-y-2">
-      <div className="bg-white dark:bg-[#242526] p-3 border-y sm:border sm:rounded-xl border-gray-200 dark:border-gray-700 shadow-xs">
-        {/* Header & Mark All as read */}
-        <div className="flex items-center justify-between pb-2 border-b border-gray-100 dark:border-gray-800">
+    <div className="w-full bg-white dark:bg-[#242526] divide-y divide-gray-200 dark:divide-gray-700/80">
+      {/* Header & Controls */}
+      <div className="p-3.5 bg-white dark:bg-[#242526] space-y-2.5">
+        <div className="flex items-center justify-between">
           <h2 className="font-bold text-base text-gray-900 dark:text-white flex items-center gap-2">
             <Bell size={18} className="text-[#1877F2]" />
             {t('notifications')}
@@ -52,13 +52,13 @@ export const NotificationsTab: React.FC = () => {
         </div>
 
         {/* Filter buttons */}
-        <div className="flex gap-2 pt-2">
+        <div className="flex gap-2">
           <button
             onClick={() => setFilter('all')}
             className={`px-3 py-1 rounded-full text-xs font-bold transition-colors ${
               filter === 'all'
                 ? 'bg-[#1877F2] text-white'
-                : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
+                : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
             }`}
           >
             {t('all')}
@@ -68,7 +68,7 @@ export const NotificationsTab: React.FC = () => {
             className={`px-3 py-1 rounded-full text-xs font-bold transition-colors ${
               filter === 'unread'
                 ? 'bg-[#1877F2] text-white'
-                : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
+                : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
             }`}
           >
             {t('unread')} ({notifications.filter(n => !n.isRead).length})
@@ -77,7 +77,7 @@ export const NotificationsTab: React.FC = () => {
       </div>
 
       {/* Notifications List */}
-      <div className="bg-white dark:bg-[#242526] border-y sm:border sm:rounded-xl border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-800 shadow-xs">
+      <div className="divide-y divide-gray-100 dark:divide-gray-800">
         {filteredNotifs.length > 0 ? (
           filteredNotifs.map((n) => {
             const actor = users.find(u => u.id === n.actorId);
@@ -93,8 +93,8 @@ export const NotificationsTab: React.FC = () => {
                     setActiveTab('feed');
                   }
                 }}
-                className={`p-3 flex items-start gap-3 hover:bg-gray-50 dark:hover:bg-gray-800/60 cursor-pointer transition-colors ${
-                  !n.isRead ? 'bg-blue-50/50 dark:bg-blue-950/20' : ''
+                className={`p-3 sm:px-4 flex items-start gap-3 hover:bg-gray-50 dark:hover:bg-gray-800/50 cursor-pointer transition-colors ${
+                  !n.isRead ? 'bg-blue-50/60 dark:bg-blue-950/20' : ''
                 }`}
               >
                 <div className="relative shrink-0">
@@ -102,7 +102,7 @@ export const NotificationsTab: React.FC = () => {
                     src={getUserAvatar(actor?.avatar, actor?.gender)}
                     alt="User"
                     referrerPolicy="no-referrer"
-                    className="w-11 h-11 rounded-full object-cover border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800"
+                    className="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800"
                   />
                   <div className="absolute -bottom-1 -right-1 shadow-xs">
                     {getIcon(n.type)}
@@ -125,7 +125,7 @@ export const NotificationsTab: React.FC = () => {
             );
           })
         ) : (
-          <div className="p-8 text-center text-xs text-gray-400">
+          <div className="py-12 text-center text-xs text-gray-400">
             কোনো নোটিফিকেশন নেই।
           </div>
         )}

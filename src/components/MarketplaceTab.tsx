@@ -63,13 +63,13 @@ export const MarketplaceTab: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-2xl mx-auto py-2 px-0 sm:px-2 space-y-2">
+    <div className="w-full bg-white dark:bg-[#242526] divide-y divide-gray-200 dark:divide-gray-700/80">
       {/* Header & Controls */}
-      <div className="bg-white dark:bg-[#242526] p-3 border-y sm:border sm:rounded-lg border-gray-200 dark:border-gray-700 space-y-3">
+      <div className="p-3.5 bg-white dark:bg-[#242526] space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-bold text-base text-gray-900 dark:text-white flex items-center gap-2">
             <Store size={18} className="text-[#1877F2]" />
-            Facebook Lite Marketplace
+            মার্কেটপ্লেস (Marketplace)
           </h2>
           <button
             onClick={() => setIsSellModalOpen(true)}
@@ -93,7 +93,7 @@ export const MarketplaceTab: React.FC = () => {
         </div>
 
         {/* Category Pills */}
-        <div className="flex gap-1.5 overflow-x-auto pb-1">
+        <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
           {CATEGORIES.map(cat => (
             <button
               key={cat}
@@ -111,86 +111,88 @@ export const MarketplaceTab: React.FC = () => {
       </div>
 
       {/* Items Grid */}
-      <div className="grid grid-cols-2 gap-2 sm:gap-3">
+      <div className="p-3">
         {filteredItems.length > 0 ? (
-          filteredItems.map((item) => {
-            const isOwner = currentUser.id === item.sellerId || currentUser.role === 'admin';
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+            {filteredItems.map((item) => {
+              const isOwner = currentUser.id === item.sellerId || currentUser.role === 'admin';
 
-            return (
-              <div
-                key={item.id}
-                className="bg-white dark:bg-[#242526] rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 shadow-2xs flex flex-col justify-between"
-              >
-                {/* Photo with status badge */}
-                <div className="relative aspect-square w-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
-                  <img
-                    src={item.imageUrl}
-                    alt={item.title}
-                    referrerPolicy="no-referrer"
-                    className={`w-full h-full object-cover ${item.isSold ? 'grayscale opacity-60' : ''}`}
-                  />
-                  {item.isSold && (
-                    <span className="absolute top-2 left-2 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow">
-                      {t('sold')}
-                    </span>
-                  )}
-                  <span className="absolute bottom-2 left-2 bg-black/75 text-white font-extrabold text-xs px-2 py-1 rounded backdrop-blur-xs">
-                    {item.currency}{item.price.toLocaleString()}
-                  </span>
-                </div>
-
-                {/* Details */}
-                <div className="p-2.5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <h3 className="font-bold text-xs sm:text-sm text-gray-900 dark:text-white line-clamp-2 leading-snug">
-                      {item.title}
-                    </h3>
-                    <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-1">
-                      <MapPin size={11} className="shrink-0" />
-                      <span className="truncate">{item.location}</span>
-                    </p>
-                  </div>
-
-                  {/* Actions */}
-                  <div className="mt-3 pt-2 border-t border-gray-100 dark:border-gray-800 flex items-center gap-1.5">
-                    {isOwner ? (
-                      <div className="w-full flex items-center gap-1">
-                        <button
-                          onClick={() => toggleMarketplaceSold(item.id)}
-                          className={`flex-1 py-1 rounded text-[11px] font-semibold flex items-center justify-center gap-1 ${
-                            item.isSold
-                              ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
-                              : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
-                          }`}
-                        >
-                          <Check size={12} /> {item.isSold ? 'Mark Available' : 'Mark Sold'}
-                        </button>
-                        <button
-                          onClick={() => {
-                            deleteMarketplaceItem(item.id);
-                          }}
-                          className="p-1 text-gray-400 hover:text-red-500 rounded"
-                          title="Delete Listing"
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        onClick={() => startChatWithUser(item.sellerId)}
-                        className="w-full py-1.5 bg-[#1877F2] hover:bg-blue-600 text-white rounded text-xs font-bold flex items-center justify-center gap-1 shadow-2xs"
-                      >
-                        <MessageCircle size={13} /> Message Seller
-                      </button>
+              return (
+                <div
+                  key={item.id}
+                  className="bg-white dark:bg-[#242526] rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 shadow-2xs flex flex-col justify-between"
+                >
+                  {/* Photo with status badge */}
+                  <div className="relative aspect-square w-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
+                    <img
+                      src={item.imageUrl}
+                      alt={item.title}
+                      referrerPolicy="no-referrer"
+                      className={`w-full h-full object-cover ${item.isSold ? 'grayscale opacity-60' : ''}`}
+                    />
+                    {item.isSold && (
+                      <span className="absolute top-2 left-2 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow">
+                        {t('sold')}
+                      </span>
                     )}
+                    <span className="absolute bottom-2 left-2 bg-black/75 text-white font-extrabold text-xs px-2 py-1 rounded backdrop-blur-xs">
+                      {item.currency}{item.price.toLocaleString()}
+                    </span>
+                  </div>
+
+                  {/* Details */}
+                  <div className="p-2.5 flex-1 flex flex-col justify-between">
+                    <div>
+                      <h3 className="font-bold text-xs sm:text-sm text-gray-900 dark:text-white line-clamp-2 leading-snug">
+                        {item.title}
+                      </h3>
+                      <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-1">
+                        <MapPin size={11} className="shrink-0" />
+                        <span className="truncate">{item.location}</span>
+                      </p>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="mt-3 pt-2 border-t border-gray-100 dark:border-gray-800 flex items-center gap-1.5">
+                      {isOwner ? (
+                        <div className="w-full flex items-center gap-1">
+                          <button
+                            onClick={() => toggleMarketplaceSold(item.id)}
+                            className={`flex-1 py-1 rounded text-[11px] font-semibold flex items-center justify-center gap-1 ${
+                              item.isSold
+                                ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
+                                : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
+                            }`}
+                          >
+                            <Check size={12} /> {item.isSold ? 'Available' : 'Sold'}
+                          </button>
+                          <button
+                            onClick={() => {
+                              deleteMarketplaceItem(item.id);
+                            }}
+                            className="p-1 text-gray-400 hover:text-red-500 rounded"
+                            title="Delete Listing"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => startChatWithUser(item.sellerId)}
+                          className="w-full py-1.5 bg-[#1877F2] hover:bg-blue-600 text-white rounded text-xs font-bold flex items-center justify-center gap-1 shadow-2xs"
+                        >
+                          <MessageCircle size={13} /> মেসেজ
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })
+              );
+            })}
+          </div>
         ) : (
-          <div className="col-span-2 bg-white dark:bg-[#242526] p-8 text-center rounded-lg border border-gray-200 dark:border-gray-700 text-xs text-gray-400">
-            No marketplace items found matching your filter.
+          <div className="py-12 text-center text-xs text-gray-400">
+            কোনো প্রোডাক্ট পাওয়া যায়নি।
           </div>
         )}
       </div>

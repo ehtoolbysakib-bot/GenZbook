@@ -123,7 +123,7 @@ const MainLayout: React.FC = () => {
       )}
 
       {/* Main Content Area */}
-      <main className={`flex-1 w-full ${isMessagesTab ? 'p-0 pb-0 h-full flex flex-col min-h-0 overflow-hidden max-w-2xl mx-auto bg-white dark:bg-[#242526] border-x border-gray-200 dark:border-gray-700' : 'max-w-2xl mx-auto pb-12 sm:pb-8'}`}>
+      <main className={`flex-1 w-full max-w-2xl mx-auto bg-white dark:bg-[#242526] min-h-[calc(100vh-90px)] sm:border-x border-gray-200 dark:border-gray-700/80 pb-0 ${isMessagesTab ? 'p-0 pb-0 h-full flex flex-col min-h-0 overflow-hidden' : ''}`}>
         {activeTab === 'feed' && <FeedTab />}
         {activeTab === 'friends' && <FriendsTab />}
         {activeTab === 'messages' && <MessengerLite />}

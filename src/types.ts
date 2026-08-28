@@ -25,6 +25,17 @@ export interface User {
   friendRequestsSent: string[];
 }
 
+export interface CommentReply {
+  id: string;
+  commentId: string;
+  authorId: string;
+  text: string;
+  mediaUrl?: string;
+  createdAt: number;
+  likes?: string[];
+  reactions?: Record<string, ReactionType>;
+}
+
 export interface Comment {
   id: string;
   postId: string;
@@ -32,7 +43,9 @@ export interface Comment {
   text: string;
   mediaUrl?: string;
   createdAt: number;
-  likes: string[];
+  likes?: string[];
+  reactions?: Record<string, ReactionType>;
+  replies?: CommentReply[];
 }
 
 export interface Post {

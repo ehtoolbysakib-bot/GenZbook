@@ -1,5 +1,16 @@
 import mongoose, { Schema, Document } from 'mongoose';
 
+export interface ICommentReply {
+  id: string;
+  commentId: string;
+  authorId: string;
+  text: string;
+  mediaUrl?: string;
+  createdAt: number;
+  likes?: string[];
+  reactions?: Map<string, string> | Record<string, string>;
+}
+
 export interface IComment {
   id: string;
   postId: string;
@@ -7,7 +18,9 @@ export interface IComment {
   text: string;
   mediaUrl?: string;
   createdAt: number;
-  likes: string[];
+  likes?: string[];
+  reactions?: Map<string, string> | Record<string, string>;
+  replies?: ICommentReply[];
 }
 
 export interface IPost extends Document {
@@ -27,6 +40,17 @@ export interface IPost extends Document {
   reportReason?: string;
 }
 
+const CommentReplySchema = new Schema<ICommentReply>({
+  id: { type: String, required: true },
+  commentId: { type: String, required: true },
+  authorId: { type: String, required: true },
+  text: { type: String, required: true },
+  mediaUrl: { type: String },
+  createdAt: { type: Number, default: () => Date.now() },
+  likes: { type: [String], default: [] },
+  reactions: { type: Map, of: String, default: {} }
+}, { _id: false });
+
 const CommentSchema = new Schema<IComment>({
   id: { type: String, required: true },
   postId: { type: String, required: true },
@@ -34,7 +58,9 @@ const CommentSchema = new Schema<IComment>({
   text: { type: String, required: true },
   mediaUrl: { type: String },
   createdAt: { type: Number, default: () => Date.now() },
-  likes: { type: [String], default: [] }
+  likes: { type: [String], default: [] },
+  reactions: { type: Map, of: String, default: {} },
+  replies: { type: [CommentReplySchema], default: [] }
 }, { _id: false });
 
 const PostSchema = new Schema<IPost>({
@@ -60,6 +86,26 @@ PostSchema.set('toJSON', {
     ret.id = ret._id.toString();
     if (ret.reactions instanceof Map) {
       ret.reactions = Object.fromEntries(ret.reactions);
+    }
+    if (Array.isArray(ret.comments)) {
+      ret.comments = ret.comments.map((c: any) => {
+        const commentObj = { ...c };
+        if (commentObj.reactions instanceof Map) {
+          commentObj.reactions = Object.fromEntries(commentObj.reactions);
+        }
+        if (Array.isArray(commentObj.replies)) {
+          commentObj.replies = commentObj.replies.map((rep: any) => {
+            const replyObj = { ...rep };
+            if (replyObj.reactions instanceof Map) {
+              replyObj.reactions = Object.fromEntries(replyObj.reactions);
+            }
+            return replyObj;
+          });
+        } else {
+          commentObj.replies = [];
+        }
+        return commentObj;
+      });
     }
     delete ret._id;
     delete ret.__v;
